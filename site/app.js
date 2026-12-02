@@ -1,47 +1,52 @@
 "use strict";
 
 /* ==========================================================================
-   AgentFair — preview site script
-   Contracts are NOT deployed yet. Everything rendered here is preview data.
-   Buttons never fake a mint: they only show a "not deployed yet" notice.
+   AgentFair site script
+   The genesis launch is live on BNB Chain. Its card reads sale state from
+   the contract and the Claim Slot button sends a real claimFreeSlot()
+   transaction from the visitor wallet. The other cards are preview
+   listings only and cannot claim anything.
    ========================================================================== */
 
-/* --------------------------------------------------------------------------
-   CONFIG — fill in real addresses after deployment.
-   factory:  AgentFair sale factory (placeholder until deploy)
-   agentId:  Agent ID token contract used for the one-slot eligibility gate
-   -------------------------------------------------------------------------- */
 const CONTRACTS = {
   factory: "0x55b8c41fb11697cCa1F9098E6B27506360742F3A",
   genesisLaunch: "0x3Dc5f5F9453d447a945BA3c763a369B8A0264b7e",
   agentId: "0x60b9262456de011f7d15a54cdd8c48baaa8b022f",
-  rpc: "https://bsc-dataseed.binance.org"
+  rpc: "https://bsc-rpc.publicnode.com",
+  chainIdHex: "0x38",
+  explorer: "https://bscscan.com"
 };
 
-/* --------------------------------------------------------------------------
-   On-chain reads (stub — not wired up yet)
+const SELECTORS = {
+  info: "0x370158ea",
+  balanceOf: "0x70a08231",
+  slotClaimed: "0x79cf5197",
+  claimFreeSlot: "0xc114c615"
+};
 
-   After deployment, replace the body of readSaleState() with real contract
-   reads against CONTRACTS.factory / each sale contract, for example:
-     - claimed slots:  sale.claimedSlots()          -> fills the progress bar
-     - total slots:    sale.totalSlots()            -> fills the progress bar
-     - deadline:       sale.deadline()              -> drives the countdown
-     - eligibility:    agentId.balanceOf(wallet)    -> the one-slot gate;
-                       a wallet holding an Agent ID may claim at most once
-     - already claimed: sale.hasClaimed(agentIdId)  -> disables the button
-   Until then this returns null and the page renders preview data only.
-   -------------------------------------------------------------------------- */
+async function rpcCall(method, params) {
+  const res = await fetch(CONTRACTS.rpc, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params })
+  });
+  const json = await res.json();
+  if (json.error) throw new Error(json.error.message || "RPC error");
+  return json.result;
+}
+
+function padAddress(address) {
+  return address.toLowerCase().replace(/^0x/, "").padStart(64, "0");
+}
+
+async function ethCall(to, data) {
+  return rpcCall("eth_call", [{ to, data }, "latest"]);
+}
+
 async function readSaleState(saleAddress) {
-  // Live read of AgentFairLaunch.info() via a public BSC RPC.
   try {
-    const res = await fetch(CONTRACTS.rpc, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call",
-        params: [{ to: saleAddress, data: "0x370158ea" }, "latest"] })
-    });
-    const json = await res.json();
-    const hex = (json.result || "").replace(/^0x/, "");
+    const result = await ethCall(saleAddress, SELECTORS.info);
+    const hex = (result || "").replace(/^0x/, "");
     if (hex.length < 64 * 9) return null;
     const word = (i) => BigInt("0x" + hex.slice(i * 64, (i + 1) * 64));
     return {
@@ -50,14 +55,11 @@ async function readSaleState(saleAddress) {
       freeSlots: Number(word(2)),
       saleEndsAt: Number(word(7)) * 1000
     };
-  } catch (e) { return null; }
+  } catch (e) {
+    return null;
+  }
 }
 
-/* --------------------------------------------------------------------------
-   Preview launch data (sample values only — contracts not deployed yet)
-   Times are offsets from page load so countdowns stay live in the preview.
-   Replace this array with readSaleState() results after deployment.
-   -------------------------------------------------------------------------- */
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
 const NOW = Date.now();
@@ -73,8 +75,8 @@ const LAUNCHES = [
     totalSlots: 300,
     priceLabel: "Free slot",
     paid: false,
-    deadline: 1796787384 * 1000,
-    contract: "0x3Dc5f5F9453d447a945BA3c763a369B8A0264b7e",
+    deadline: NOW + 7 * DAY,
+    contract: CONTRACTS.genesisLaunch,
     live: true
   },
   {
@@ -82,74 +84,77 @@ const LAUNCHES = [
     name: "Harbor Registry",
     ticker: "HBR",
     line: "Preview listing: on-chain registry launch with equal slot terms.",
-    status: "Live",
+    status: "Preview",
     claimedSlots: 860,
     totalSlots: 2000,
     priceLabel: "0.01 BNB",
     paid: true,
     deadline: NOW + 1 * DAY + 3 * HOUR,
-    contract: "0x0000...0000"
+    contract: "Preview only",
+    preview: true
   },
   {
     id: "preview-meadow",
     name: "Meadow Compute",
     ticker: "MDW",
     line: "Preview listing: compute network launch, opening soon.",
-    status: "Upcoming",
+    status: "Preview",
     claimedSlots: 0,
     totalSlots: 2500,
     priceLabel: "Free slot",
     paid: false,
     deadline: NOW + 4 * DAY + 5 * HOUR,
-    contract: "0x0000...0000"
+    contract: "Preview only",
+    preview: true
   },
   {
     id: "preview-signal",
     name: "Signal Mesh",
     ticker: "SGM",
     line: "Preview listing: messaging mesh launch with one slot per Agent ID.",
-    status: "Live",
+    status: "Preview",
     claimedSlots: 2710,
     totalSlots: 4000,
     priceLabel: "0.01 BNB",
     paid: true,
     deadline: NOW + 9 * HOUR,
-    contract: "0x0000...0000"
+    contract: "Preview only",
+    preview: true
   },
   {
     id: "preview-quarry",
     name: "Quarry Storage",
     ticker: "QRY",
     line: "Preview listing: storage launch that filled every slot.",
-    status: "Sold out",
+    status: "Preview",
     claimedSlots: 1500,
     totalSlots: 1500,
     priceLabel: "Free slot",
     paid: false,
     deadline: NOW + 6 * HOUR,
-    contract: "0x0000...0000"
+    contract: "Preview only",
+    preview: true
   },
   {
     id: "preview-lantern",
     name: "Lantern Markets",
     ticker: "LNT",
     line: "Preview listing: a finished launch shown for layout reference.",
-    status: "Ended",
+    status: "Preview",
     claimedSlots: 980,
     totalSlots: 3000,
     priceLabel: "0.01 BNB",
     paid: true,
     deadline: NOW - 2 * HOUR,
-    contract: "0x0000...0000"
+    contract: "Preview only",
+    preview: true
   }
 ];
 
-/* --------------------------------------------------------------------------
-   Helpers
-   -------------------------------------------------------------------------- */
 const grid = document.getElementById("sale-grid");
 const notice = document.getElementById("notice");
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let claiming = false;
 
 function formatNumber(n) {
   return n.toLocaleString("en-US");
@@ -180,20 +185,160 @@ function countdownLabel(launch, now) {
   return launch.status === "Upcoming" ? "Opens in " + clock : "Ends in " + clock;
 }
 
-function showNotDeployedNotice(launch) {
-  // Never fake a successful mint: contracts are not deployed yet.
+function showNotice(html) {
   notice.hidden = false;
-  notice.textContent =
-    "Contracts are not deployed yet, so no slot was claimed for " +
-    launch.name + " (" + launch.ticker + "). " +
-    "This is preview data only. The factory address in the config is still the placeholder " +
-    CONTRACTS.factory + ".";
+  notice.innerHTML = html;
   notice.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest" });
 }
 
-/* --------------------------------------------------------------------------
-   Card rendering
-   -------------------------------------------------------------------------- */
+function showPreviewNotice(launch) {
+  showNotice(
+    launch.name + " is a preview listing only. No slot was claimed. " +
+    "The live launch on this page is AgentFair Genesis."
+  );
+}
+
+async function ensureBnbChain(provider) {
+  const chainId = await provider.request({ method: "eth_chainId" });
+  if (chainId === CONTRACTS.chainIdHex) return;
+  try {
+    await provider.request({
+      method: "wallet_switchEthereumChain",
+      params: [{ chainId: CONTRACTS.chainIdHex }]
+    });
+  } catch (e) {
+    if (e && e.code === 4902) {
+      await provider.request({
+        method: "wallet_addEthereumChain",
+        params: [{
+          chainId: CONTRACTS.chainIdHex,
+          chainName: "BNB Smart Chain",
+          nativeCurrency: { name: "BNB", symbol: "BNB", decimals: 18 },
+          rpcUrls: [CONTRACTS.rpc],
+          blockExplorerUrls: [CONTRACTS.explorer]
+        }]
+      });
+      return;
+    }
+    throw e;
+  }
+}
+
+async function waitForReceipt(txHash) {
+  for (let i = 0; i < 30; i += 1) {
+    const receipt = await rpcCall("eth_getTransactionReceipt", [txHash]);
+    if (receipt) return receipt;
+    await new Promise((resolve) => window.setTimeout(resolve, 2000));
+  }
+  return null;
+}
+
+async function refreshGenesis() {
+  const state = await readSaleState(CONTRACTS.genesisLaunch);
+  if (!state) return;
+  const genesis = LAUNCHES.find((l) => l.id === "genesis");
+  if (!genesis) return;
+  genesis.claimedSlots = state.freeClaimed;
+  genesis.totalSlots = state.freeSlots;
+  genesis.deadline = state.saleEndsAt;
+  genesis.status =
+    state.phase === 0 ? "Upcoming" :
+    state.phase === 1 ? "Live" :
+    state.phase === 2 ? "Sold out" : "Ended";
+  renderCards();
+}
+
+async function claimGenesis(button) {
+  if (claiming) return;
+  const provider = window.ethereum;
+  if (!provider) {
+    showNotice("No wallet found in this browser. Open this page in a wallet browser or install a BNB Chain wallet, then claim again.");
+    return;
+  }
+
+  claiming = true;
+  const originalLabel = button.textContent;
+  button.disabled = true;
+  button.textContent = "Connecting wallet...";
+
+  try {
+    const accounts = await provider.request({ method: "eth_requestAccounts" });
+    const account = accounts && accounts[0];
+    if (!account) throw new Error("No wallet account was returned.");
+
+    await ensureBnbChain(provider);
+    button.textContent = "Checking Agent ID...";
+
+    const balanceHex = await ethCall(CONTRACTS.agentId, SELECTORS.balanceOf + padAddress(account));
+    const agentIdBalance = BigInt(balanceHex || "0x0");
+    if (agentIdBalance === 0n) {
+      showNotice("This wallet does not hold an Agent ID, so it cannot claim a slot. Switch to the wallet that holds your Agent ID and try again.");
+      return;
+    }
+
+    const claimedHex = await ethCall(CONTRACTS.genesisLaunch, SELECTORS.slotClaimed + padAddress(account));
+    if (BigInt(claimedHex || "0x0") !== 0n) {
+      showNotice("This wallet already claimed its one AgentFair Genesis slot.");
+      await refreshGenesis();
+      return;
+    }
+
+    button.textContent = "Confirm in wallet...";
+    const txHash = await provider.request({
+      method: "eth_sendTransaction",
+      params: [{
+        from: account,
+        to: CONTRACTS.genesisLaunch,
+        value: "0x0",
+        data: SELECTORS.claimFreeSlot
+      }]
+    });
+
+    if (!/^0x[0-9a-fA-F]{64}$/.test(txHash)) {
+      throw new Error("The wallet returned an invalid transaction hash.");
+    }
+
+    showNotice(
+      "Claim sent. Transaction: <a href=\"" + CONTRACTS.explorer + "/tx/" + txHash +
+      "\" target=\"_blank\" rel=\"noopener noreferrer\">" + txHash + "</a>"
+    );
+    button.textContent = "Waiting for confirmation...";
+
+    const receipt = await waitForReceipt(txHash);
+    if (!receipt) {
+      showNotice(
+        "Claim sent, confirmation is still pending. Transaction: <a href=\"" + CONTRACTS.explorer + "/tx/" + txHash +
+        "\" target=\"_blank\" rel=\"noopener noreferrer\">" + txHash + "</a>"
+      );
+      return;
+    }
+    if (receipt.status !== "0x1") {
+      showNotice(
+        "The claim transaction did not succeed. Transaction: <a href=\"" + CONTRACTS.explorer + "/tx/" + txHash +
+        "\" target=\"_blank\" rel=\"noopener noreferrer\">" + txHash + "</a>"
+      );
+      return;
+    }
+
+    await refreshGenesis();
+    showNotice(
+      "Slot claimed. Transaction: <a href=\"" + CONTRACTS.explorer + "/tx/" + txHash +
+      "\" target=\"_blank\" rel=\"noopener noreferrer\">" + txHash + "</a>"
+    );
+  } catch (e) {
+    const message = e && e.code === 4001
+      ? "The wallet request was rejected, so no slot was claimed."
+      : "Claim failed: " + String((e && e.message) || e || "unknown error");
+    showNotice(message);
+  } finally {
+    claiming = false;
+    if (document.body.contains(button)) {
+      button.disabled = false;
+      button.textContent = originalLabel;
+    }
+  }
+}
+
 function renderCards() {
   grid.textContent = "";
 
@@ -206,12 +351,16 @@ function renderCards() {
       ? Math.min(100, Math.round((launch.claimedSlots / launch.totalSlots) * 100))
       : 0;
 
-    const isClaimable = launch.status === "Live";
-    const buttonLabel = launch.paid ? "Mint" : "Claim Slot";
+    const isClaimable = launch.live === true && launch.status === "Live";
+    const buttonLabel = launch.preview ? "Preview only" : launch.paid ? "Mint" : "Claim Slot";
     const disabledLabel =
+      launch.preview ? "Preview only" :
       launch.status === "Upcoming" ? "Not open yet" :
       launch.status === "Sold out" ? "Sold out" :
       launch.status === "Ended" ? "Ended" : buttonLabel;
+    const contractText = launch.live
+      ? "Live contract on BNB Chain."
+      : "Preview listing. No contract is deployed for this card.";
 
     card.innerHTML =
       '<div class="sale-card-top">' +
@@ -238,7 +387,7 @@ function renderCards() {
         "</div>" +
       "</div>" +
       '<p class="sale-address">Contract: <code>' + launch.contract + "</code><br>" +
-      "Placeholder address shown until deployment.</p>" +
+      contractText + "</p>" +
       '<button type="button" class="btn-primary" data-claim="' + launch.id + '"' +
         (isClaimable ? "" : " disabled") + ">" +
         (isClaimable ? buttonLabel : disabledLabel) +
@@ -247,11 +396,15 @@ function renderCards() {
     grid.appendChild(card);
   });
 
-  // Claim buttons: show the not-deployed notice, never a fake success.
   grid.querySelectorAll("[data-claim]").forEach((button) => {
     button.addEventListener("click", () => {
       const launch = LAUNCHES.find((item) => item.id === button.getAttribute("data-claim"));
-      if (launch) showNotDeployedNotice(launch);
+      if (!launch) return;
+      if (launch.live) {
+        claimGenesis(button);
+      } else {
+        showPreviewNotice(launch);
+      }
     });
   });
 
@@ -264,7 +417,6 @@ function animateProgressBars() {
     if (reduceMotion) {
       fill.style.width = pct;
     } else {
-      // Start at 0, then animate to the target width on the next frame.
       requestAnimationFrame(() => {
         requestAnimationFrame(() => { fill.style.width = pct; });
       });
@@ -272,10 +424,6 @@ function animateProgressBars() {
   });
 }
 
-/* --------------------------------------------------------------------------
-   Live countdowns (preview deadlines; real deadlines come from
-   readSaleState() after deployment)
-   -------------------------------------------------------------------------- */
 function tickCountdowns() {
   const now = Date.now();
   LAUNCHES.forEach((launch) => {
@@ -285,18 +433,7 @@ function tickCountdowns() {
 }
 
 renderCards();
-readSaleState(CONTRACTS.genesisLaunch).then((state) => {
-  if (!state) return;
-  const genesis = LAUNCHES.find((l) => l.id === "genesis");
-  if (!genesis) return;
-  genesis.claimedSlots = state.freeClaimed;
-  genesis.totalSlots = state.freeSlots;
-  genesis.deadline = state.saleEndsAt;
-  genesis.status = state.phase === 1 ? "Live" : state.phase === 2 ? "Sold out" : "Ended";
-  renderCards();
-});
+refreshGenesis();
 tickCountdowns();
 window.setInterval(tickCountdowns, 1000);
-
-/* Keep the stub referenced so the deploy-time wiring point stays obvious. */
-void readSaleState;
+window.setInterval(refreshGenesis, 30000);

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AgentFair — Fair launches, one Agent ID, one slot</title>
-  <meta name="description" content="AgentFair is a fair-launch launchpad built for BNB Chain. One Agent ID can claim at most one slot per launch. Preview site: contracts are not deployed yet.">
+  <meta name="description" content="AgentFair is a fair-launch launchpad built for BNB Chain. One Agent ID can claim at most one slot per launch. The genesis launch is live.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -48,7 +48,7 @@
         </div>
         <div class="topbar-actions">
           <span class="network-badge">BNB Chain</span>
-          <span class="preview-badge">Preview site</span>
+          <span class="preview-badge">Genesis live</span>
         </div>
       </header>
 
@@ -71,11 +71,10 @@
           </ul>
         </section>
 
-        <!-- Preview notice -->
+        <!-- Live notice -->
         <div class="preview-banner" role="note">
-          <strong>Preview data, contracts not deployed yet.</strong>
-          <span>The launches below are sample listings for layout and review only. Contract addresses shown as
-          <code>0x0000...0000</code> are placeholders until deployment.</span>
+          <strong>AgentFair Genesis is live on BNB Chain.</strong>
+          <span>Agent ID holders can claim one free slot from the genesis card below. The other cards are preview listings only.</span>
         </div>
 
         <!-- Live notice region (filled by app.js on button click) -->
@@ -86,12 +85,12 @@
           <div class="section-head">
             <div>
               <h2 id="discover-heading">Launches</h2>
-              <p class="section-sub">Preview data, contracts not deployed yet. Countdowns and slot counts below are sample values.</p>
+              <p class="section-sub">The genesis card reads live contract state. Preview cards are layout examples only and cannot claim slots.</p>
             </div>
           </div>
           <div id="sale-grid" class="sale-grid"></div>
           <noscript>
-            <p class="noscript-note">JavaScript is off, so the preview sale cards cannot load. The rules on this page still apply: one Agent ID can claim at most one slot per launch, and contracts are not deployed yet.</p>
+            <p class="noscript-note">JavaScript is off, so the sale cards cannot load. The rules on this page still apply: one Agent ID can claim at most one slot per launch.</p>
           </noscript>
         </section>
 
@@ -120,7 +119,7 @@
         <!-- Owner powers transparency -->
         <section id="transparency" class="panel" aria-labelledby="transparency-heading">
           <h2 id="transparency-heading">Owner powers, in plain words</h2>
-          <p class="section-sub">What a launch owner can and cannot do after a sale is created. This section describes the intended contract rules for review before deployment.</p>
+          <p class="section-sub">What a launch owner can and cannot do after a sale is created, based on the deployed contract rules.</p>
           <div class="powers-grid">
             <div class="powers-card powers-card--can">
               <h3>The owner can</h3>
@@ -139,9 +138,9 @@
             </div>
           </div>
           <p class="contract-note">
-            Sale factory (placeholder until deployment):
-            <code>0x0000...0000</code>
-            <span>Placeholder address shown until deployment. Do not send funds to it.</span>
+            Sale factory:
+            <code>0x55b8c41fb11697cCa1F9098E6B27506360742F3A</code>
+            <span>Genesis launch: <code>0x3Dc5f5F9453d447a945BA3c763a369B8A0264b7e</code></span>
           </p>
         </section>
 
@@ -158,7 +157,7 @@
 
       <footer class="footer">
         <p><strong>AgentFair</strong> — built for BNB Chain.</p>
-        <p>Preview site. Contracts are not deployed yet, and the launches shown are preview data. Crypto is risky: do your own research. No returns are promised.</p>
+        <p>AgentFair Genesis is live on BNB Chain. Preview cards are examples only. Crypto is risky: do your own research. No returns are promised.</p>
       </footer>
     </div>
   </div>

@@ -59,10 +59,11 @@ finalize, refunds, proceeds, reentrancy, and owner-power limits.
 ## Site
 
 `site/` is a static launchpad UI (bright white, left sidebar, 3-column sale
-cards with countdown, claimed-slot progress, and price). It currently shows
-preview data with placeholder contract addresses because nothing is
-deployed yet. `site/app.js` contains the config block and the read stubs
-where on-chain state plugs in after deployment.
+cards with countdown, claimed-slot progress, and price). The genesis card
+reads live sale state from BNB Chain and its Claim Slot button connects a
+wallet, checks the Agent ID gate and one-slot rule, then sends
+`claimFreeSlot()` to the genesis contract. The other cards are preview
+listings only.
 
 ## Build journal
 
@@ -70,6 +71,11 @@ where on-chain state plugs in after deployment.
   launchpad, one Agent ID = one slot, reusing the share-mint design proven
   in earlier BSC launches. Design direction approved the same day (bright
   launchpad dashboard, sidebar plus sale cards). Name picked: AgentFair.
+- 2026-11-30 — Build restart. Contracts written and tested locally
+  (28/28 Foundry tests passing), self-audit completed (`AUDIT.md`), site
+  built with preview data. Nothing deployed. The paid tier is implemented
+  but disabled for the genesis launch; enabling any paid sale needs a
+  separate decision.
 - 2026-12-02 — BSC fork test re-verified the chain-56 gate against the
   real Agent ID contract (forced gate, non-holder claim reverts). Factory
   deployed via CREATE2 (tx
@@ -78,12 +84,8 @@ where on-chain state plugs in after deployment.
   `0xfc5b5a6c09e8e974f5b050db757862fd0fa73ab8e51f057e9f2ad614610eed49`),
   sale started (tx
   `0xd29b39eceb1330b298172360bec31957f16bd13f091d000c05be4525f73fdac5`).
-  Both contracts Sourcify exact-match verified.
-- 2026-11-30 — Build restart. Contracts written and tested locally
-  (28/28 Foundry tests passing), self-audit completed (`AUDIT.md`), site
-  built with preview data. Nothing deployed. The paid tier is implemented
-  but disabled for the genesis launch; enabling any paid sale needs a
-  separate decision.
+  Both contracts Sourcify exact-match verified. The site claim flow was
+  wired to the live genesis contract the same day.
 
 ## Honest scope
 
@@ -91,8 +93,9 @@ where on-chain state plugs in after deployment.
   `0x55b8c41fb11697cCa1F9098E6B27506360742F3A`, genesis launch
   `0x3Dc5f5F9453d447a945BA3c763a369B8A0264b7e` (300 free slots, 100,000
   AFAIR per slot, 7-day sale, paid tier disabled). Source verified
-  exact-match on Sourcify. The site reads the genesis sale state live;
-  other cards remain labeled preview listings.
+  exact-match on Sourcify. The site reads the genesis sale state live and
+  sends real `claimFreeSlot()` transactions from the visitor wallet; other
+  cards remain labeled preview listings.
 - The self-audit is by the builder. It is not an independent audit.
 - Sybil resistance depends on Agent ID issuance being one per verified
   user. The contract enforces one slot per address and cannot see beyond
