@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgentFair — Fair launches, one Agent ID, one slot</title>
+  <meta name="description" content="AgentFair is a fair-launch launchpad built for BNB Chain. One Agent ID can claim at most one slot per launch. Preview site: contracts are not deployed yet.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" aria-label="Primary">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">A</span>
+        <span class="brand-text">
+          <strong>AgentFair</strong>
+          <small>Fair-launch launchpad</small>
+        </span>
+      </div>
+
+      <nav class="side-nav">
+        <a class="side-nav-link is-active" href="#discover">Discover launches</a>
+        <a class="side-nav-link" href="#how-it-works">How it works</a>
+        <a class="side-nav-link" href="#transparency">Owner powers</a>
+        <a class="side-nav-link" href="#risk">Risk warning</a>
+      </nav>
+
+      <div class="sidebar-card">
+        <p class="sidebar-card-title">The fair rule</p>
+        <p>One Agent ID can claim at most one slot in each launch. Nobody gets a second slot with the same ID.</p>
+      </div>
+
+      <p class="sidebar-foot">Built for BNB Chain</p>
+    </aside>
+
+    <!-- Main column -->
+    <div class="main-column">
+      <header class="topbar">
+        <div>
+          <p class="topbar-eyebrow">AgentFair</p>
+          <h1>Discover launches</h1>
+        </div>
+        <div class="topbar-actions">
+          <span class="network-badge">BNB Chain</span>
+          <span class="preview-badge">Preview site</span>
+        </div>
+      </header>
+
+      <main id="main" class="main">
+        <!-- Hero / rule strip -->
+        <section class="hero" aria-labelledby="hero-heading">
+          <div class="hero-copy">
+            <p class="eyebrow">One Agent ID = one slot</p>
+            <h2 id="hero-heading">Every Agent ID gets the same single chance.</h2>
+            <p>
+              In a normal sale, one buyer can grab a large share before everyone else arrives.
+              AgentFair changes that: each Agent ID can claim at most one slot per launch,
+              so slots spread across more participants instead of piling up with a few wallets.
+            </p>
+          </div>
+          <ul class="hero-points">
+            <li><strong>One slot per Agent ID</strong><span>The same ID cannot claim twice in the same launch.</span></li>
+            <li><strong>Same terms for everyone</strong><span>Every slot in a launch is offered on the same terms.</span></li>
+            <li><strong>Refund if it does not sell out</strong><span>If a sale does not sell out, buyers can claim a refund.</span></li>
+          </ul>
+        </section>
+
+        <!-- Preview notice -->
+        <div class="preview-banner" role="note">
+          <strong>Preview data, contracts not deployed yet.</strong>
+          <span>The launches below are sample listings for layout and review only. Contract addresses shown as
+          <code>0x0000...0000</code> are placeholders until deployment.</span>
+        </div>
+
+        <!-- Live notice region (filled by app.js on button click) -->
+        <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+
+        <!-- Sale cards -->
+        <section id="discover" aria-labelledby="discover-heading">
+          <div class="section-head">
+            <div>
+              <h2 id="discover-heading">Launches</h2>
+              <p class="section-sub">Preview data, contracts not deployed yet. Countdowns and slot counts below are sample values.</p>
+            </div>
+          </div>
+          <div id="sale-grid" class="sale-grid"></div>
+          <noscript>
+            <p class="noscript-note">JavaScript is off, so the preview sale cards cannot load. The rules on this page still apply: one Agent ID can claim at most one slot per launch, and contracts are not deployed yet.</p>
+          </noscript>
+        </section>
+
+        <!-- How it works -->
+        <section id="how-it-works" class="panel" aria-labelledby="how-heading">
+          <h2 id="how-heading">How it works</h2>
+          <ol class="steps">
+            <li class="step">
+              <span class="step-num" aria-hidden="true">1</span>
+              <h3>Hold an Agent ID</h3>
+              <p>Your wallet needs to hold an Agent ID. That ID is what makes you eligible for a slot.</p>
+            </li>
+            <li class="step">
+              <span class="step-num" aria-hidden="true">2</span>
+              <h3>Claim your one slot</h3>
+              <p>While a launch is live, claim your single slot. The same Agent ID cannot claim a second slot in that launch.</p>
+            </li>
+            <li class="step">
+              <span class="step-num" aria-hidden="true">3</span>
+              <h3>Transfers unlock at finalize</h3>
+              <p>Tokens stay locked until the sale is finalized. If the sale does not sell out, buyers can claim a refund instead.</p>
+            </li>
+          </ol>
+        </section>
+
+        <!-- Owner powers transparency -->
+        <section id="transparency" class="panel" aria-labelledby="transparency-heading">
+          <h2 id="transparency-heading">Owner powers, in plain words</h2>
+          <p class="section-sub">What a launch owner can and cannot do after a sale is created. This section describes the intended contract rules for review before deployment.</p>
+          <div class="powers-grid">
+            <div class="powers-card powers-card--can">
+              <h3>The owner can</h3>
+              <ul>
+                <li>Start the sale once, at the terms set when the sale was created.</li>
+                <li>Receive the documented sale proceeds only after a successful finalize.</li>
+              </ul>
+            </div>
+            <div class="powers-card powers-card--cannot">
+              <h3>The owner cannot</h3>
+              <ul>
+                <li>Mint extra tokens beyond the sale supply.</li>
+                <li>Pause the sale or change its terms after it starts.</li>
+                <li>Sweep the treasury beyond the documented proceeds on a successful finalize.</li>
+              </ul>
+            </div>
+          </div>
+          <p class="contract-note">
+            Sale factory (placeholder until deployment):
+            <code>0x0000...0000</code>
+            <span>Placeholder address shown until deployment. Do not send funds to it.</span>
+          </p>
+        </section>
+
+        <!-- Risk -->
+        <section id="risk" class="risk" aria-labelledby="risk-heading">
+          <h2 id="risk-heading">Risk warning</h2>
+          <p>
+            Crypto is risky and prices can fall to zero. Do your own research before taking part in any launch,
+            and never spend money you cannot afford to lose. No returns are promised by AgentFair or by any
+            launch listed here.
+          </p>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <p><strong>AgentFair</strong> — built for BNB Chain.</p>
+        <p>Preview site. Contracts are not deployed yet, and the launches shown are preview data. Crypto is risky: do your own research. No returns are promised.</p>
+      </footer>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
