@@ -9,7 +9,8 @@ claim at most one slot per launch, and the sale either sells out and
 unlocks transfers or fails and refunds paid slots in full.
 
 Built for the Binance Wallet x BNB Chain Agent ID Hackathon (Innovation
-Award). Submission deadline 9 Dec 2026, 15:00 WIB.
+Award). Submitted 3 Dec 2026. The genesis launch sold out at 300/300
+Agent ID claimants on 4 Dec 2026 and is finalized on-chain.
 
 ## How a launch works
 
@@ -86,16 +87,25 @@ listings only.
   `0xd29b39eceb1330b298172360bec31957f16bd13f091d000c05be4525f73fdac5`).
   Both contracts Sourcify exact-match verified. The site claim flow was
   wired to the live genesis contract the same day.
+- 2026-12-03 — Native BscScan verification confirmed for both contracts
+  (Source Code Verified / Exact Match). Demo video published at
+  https://youtu.be/Omvkwnq3U-Y. AgentFair submitted to the Binance Agent
+  ID Hackathon Project Submission Form; Binance showed the survey as
+  completed with an Edit Response option.
+- 2026-12-04 — Genesis launch sold out at 300/300 Agent ID claimants.
+  On-chain checks show `claimedTotal = 300`, `slotsRemaining = 0`, and
+  `finalized = true`.
 
 ## Honest scope
 
 - Deployed on BNB Chain mainnet 2026-12-02: factory
   `0x55b8c41fb11697cCa1F9098E6B27506360742F3A`, genesis launch
   `0x3Dc5f5F9453d447a945BA3c763a369B8A0264b7e` (300 free slots, 100,000
-  AFAIR per slot, 7-day sale, paid tier disabled). Source verified
-  exact-match on Sourcify. The site reads the genesis sale state live and
-  sends real `claimFreeSlot()` transactions from the visitor wallet; other
-  cards remain labeled preview listings.
+  AFAIR per slot, 7-day sale, paid tier disabled). Source verified on
+  BscScan (Source Code Verified / Exact Match) and Sourcify. Submitted
+  2026-12-03. Genesis sold out 300/300 on 2026-12-04 and is finalized.
+  The site reads the genesis sale state live; other cards remain labeled
+  preview listings.
 - The self-audit is by the builder. It is not an independent audit.
 - Sybil resistance depends on Agent ID issuance being one per verified
   user. The contract enforces one slot per address and cannot see beyond
@@ -104,7 +114,7 @@ listings only.
   launched token does after finalize is up to its market, and crypto is
   risky. Do your own research.
 
-## Deploy checklist (done 2026-12-02, submission pending)
+## Deploy checklist (done 2026-12-02, submitted 2026-12-03)
 
 Deployment happens only after the project owner decides on gas BNB and
 approves the launch parameters. In order:
